@@ -6,6 +6,7 @@ import { HenkatenKpiBar } from '@/components/HenkatenKpiBar';
 import { HenkatenByLineChart } from '@/components/HenkatenByLineChart';
 import { ProblemProduksiKpiBar } from '@/components/ProblemProduksiKpiBar';
 import { ProblemProduksiChart } from '@/components/ProblemProduksiChart';
+import { ProblemProduksiSummaryCards } from '@/components/ProblemProduksiSummaryCards';
 import { KaizenKpiBar } from '@/components/KaizenKpiBar';
 import { KaizenStatusChart } from '@/components/KaizenStatusChart';
 import { VoiceMemberPodium } from '@/components/VoiceMemberPodium';
@@ -40,6 +41,27 @@ export default function DashboardPage() {
       <PageHero titleAccent="Dashboard" description="Ringkasan data live dari tiap aplikasi." />
       <main className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-10 lg:px-12 pb-8 sm:pb-10">
         <DashboardAppSection
+          name="Problem Produksi"
+          blurb="Data diambil langsung dari aplikasi Problem Produksi — monitoring problem yang menghambat produksi."
+        >
+          {enabled ? (
+            <>
+              <ProblemProduksiKpiBar />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                <div className="lg:col-span-2 h-full">
+                  <ProblemProduksiChart />
+                </div>
+                <div className="lg:col-span-1">
+                  <ProblemProduksiSummaryCards />
+                </div>
+              </div>
+            </>
+          ) : (
+            <RealtimeOffPlaceholder />
+          )}
+        </DashboardAppSection>
+
+        <DashboardAppSection
           name="Henkaten"
           blurb="Data diambil langsung dari aplikasi e-Henkaten — Change Point Management."
         >
@@ -54,13 +76,13 @@ export default function DashboardPage() {
         </DashboardAppSection>
 
         <DashboardAppSection
-          name="Problem Produksi"
-          blurb="Data diambil langsung dari aplikasi Problem Produksi — monitoring problem yang menghambat produksi."
+          name="Voice Member"
+          blurb="Data diambil langsung dari aplikasi Voice Member — peringkat pengirim aspirasi terbanyak."
         >
           {enabled ? (
             <>
-              <ProblemProduksiKpiBar />
-              <ProblemProduksiChart />
+              <VoiceMemberPodium />
+              <VoiceMemberTable />
             </>
           ) : (
             <RealtimeOffPlaceholder />
@@ -75,20 +97,6 @@ export default function DashboardPage() {
             <>
               <KaizenKpiBar />
               <KaizenStatusChart />
-            </>
-          ) : (
-            <RealtimeOffPlaceholder />
-          )}
-        </DashboardAppSection>
-
-        <DashboardAppSection
-          name="Voice Member"
-          blurb="Data diambil langsung dari aplikasi Voice Member — peringkat pengirim aspirasi terbanyak."
-        >
-          {enabled ? (
-            <>
-              <VoiceMemberPodium />
-              <VoiceMemberTable />
             </>
           ) : (
             <RealtimeOffPlaceholder />

@@ -231,10 +231,10 @@ export function ProblemProduksiChart() {
 
   return (
     <div
-      className="font-data rounded-xl px-3 sm:px-4 pt-3 sm:pt-3.5 pb-3 sm:pb-3.5 mt-3"
+      className="font-data rounded-xl px-3 sm:px-4 pt-3 sm:pt-3.5 pb-3 sm:pb-3.5 mt-3 h-full flex flex-col"
       style={{ border: `1px solid ${CARD_BORDER}` }}
     >
-      <div className="flex items-center gap-2 pl-1 sm:pl-2 mb-3">
+      <div className="flex items-center gap-2 pl-1 sm:pl-2 mb-3 shrink-0">
         <BarChart3 size={15} style={{ color: TEXT_MUTED }} />
         <span
           className="text-[11px] sm:text-[12px] font-semibold uppercase tracking-widest"
@@ -244,6 +244,10 @@ export function ProblemProduksiChart() {
         </span>
       </div>
 
+      {/* Centers the chart vertically in whatever extra height the card
+          picks up from matching the summary cards column, instead of
+          leaving all the slack as dead space below the legend. */}
+      <div className="flex-1 flex flex-col justify-center">
       {failed ? (
         <div className="flex items-center justify-center" style={{ height: CHART_H }}>
           <span className="text-[13px]" style={{ color: TEXT_MUTED }}>
@@ -375,6 +379,7 @@ export function ProblemProduksiChart() {
           </p>
         </>
       )}
+      </div>
     </div>
   );
 }

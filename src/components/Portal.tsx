@@ -1,7 +1,7 @@
 'use client';
 
 import { HeroSection } from './HeroSection';
-import { HenkatenKpiBar } from './HenkatenKpiBar';
+import { AppTotalsSummary } from './AppTotalsSummary';
 import { RealtimeOffPlaceholder } from './RealtimeOffPlaceholder';
 import { useRealtimeStore } from '@/context/RealtimeContext';
 
@@ -20,7 +20,7 @@ export function Portal() {
                 style={{ background: 'rgba(217,226,255,0.06)', marginTop: 12 }}
               />
             ) : enabled ? (
-              <HenkatenKpiBar />
+              <AppTotalsSummary />
             ) : (
               <RealtimeOffPlaceholder />
             )}

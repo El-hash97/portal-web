@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { Bell, Check, ImagePlus, LogIn, LogOut, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { Check, ImagePlus, LogIn, LogOut, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { useAppStore } from '@/context/AppContext';
 import type { Notification, NotificationStatus } from '@/lib/types';
 
@@ -144,20 +144,15 @@ export function NotificationBoard() {
   }
 
   return (
-    <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-      <section className="relative overflow-hidden rounded-2xl px-5 py-6 sm:px-7 sm:py-7" style={{ background: 'linear-gradient(135deg, #07122a 0%, #12355b 100%)', border: '1px solid rgba(217,226,255,0.15)' }}>
-        <div className="absolute inset-0 v2-scanline opacity-30" />
-        <div className="relative flex items-start justify-between gap-5">
-          <div>
-            <div className="flex items-center gap-2 mb-3" style={{ color: '#ffb4aa' }}><Bell size={17} /><span className="font-mono-label text-[10px] tracking-[0.2em] uppercase">Pusat Informasi</span></div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold" style={{ color: '#fff' }}>Notification</h1>
-            <p className="mt-2 max-w-xl text-sm leading-6" style={{ color: 'rgba(217,226,255,0.72)' }}>Informasi terbaru untuk seluruh pengguna Casting Tools Hub.</p>
-          </div>
-          {isAdmin ? <button onClick={() => void logout()} className="shrink-0 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold" style={{ color: 'rgba(217,226,255,0.85)', background: 'rgba(255,255,255,0.08)' }}><LogOut size={15} />Logout</button> : <button onClick={() => setModalOpen(true)} title="Login admin" aria-label="Login admin" className="shrink-0 grid place-items-center w-9 h-9 rounded-full" style={{ color: '#fff', background: '#EB0A1E' }}><LogIn size={17} /></button>}
-        </div>
-      </section>
+    <main className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-7 sm:pb-10">
+      {/* Admin login/logout — the hero itself now matches Dashboard/Reports/
+          Applications via the shared PageHero above, so only the action
+          control lives here. */}
+      <div className="flex justify-end mb-6">
+        {isAdmin ? <button onClick={() => void logout()} className="shrink-0 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold" style={{ color: 'rgba(217,226,255,0.85)', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(217,226,255,0.15)' }}><LogOut size={15} />Logout</button> : <button onClick={() => setModalOpen(true)} title="Add Information" aria-label="Add Information" className="shrink-0 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-white" style={{ background: '#EB0A1E' }}><LogIn size={15} />Add Information</button>}
+      </div>
 
-      {isAdmin && <section className="mt-7 rounded-2xl p-5 sm:p-6" style={{ background: 'rgba(3,13,37,0.72)', border: '1px solid rgba(217,226,255,0.14)' }}>
+      {isAdmin && <section className="mb-7 rounded-2xl p-5 sm:p-6" style={{ background: 'rgba(3,13,37,0.72)', border: '1px solid rgba(217,226,255,0.14)' }}>
         <div className="flex items-center gap-2 mb-5" style={{ color: '#fff' }}><Plus size={17} /><h2 className="font-display font-bold">Tambah Informasi</h2></div>
         <form onSubmit={createNotification} className="grid gap-3">
           <input value={title} onChange={event => setTitle(event.target.value)} maxLength={160} required placeholder="Judul informasi" className="w-full rounded-xl px-4 py-3 text-sm outline-none" style={{ color: '#eef2ff', background: '#071a35', border: '1px solid rgba(217,226,255,0.2)' }} />
@@ -188,7 +183,7 @@ export function NotificationBoard() {
         })}</div>}
       </section>
 
-      {modalOpen && <div className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Login admin"><form onSubmit={submitLogin} className="relative w-full max-w-sm rounded-2xl p-6 shadow-2xl" style={{ background: '#07122a', border: '1px solid rgba(217,226,255,0.18)' }}><button type="button" onClick={() => setModalOpen(false)} aria-label="Tutup" className="absolute right-4 top-4 p-1" style={{ color: 'rgba(217,226,255,0.7)' }}><X size={18} /></button><h2 className="font-display text-xl font-bold" style={{ color: '#eef2ff' }}>Login Admin</h2><p className="mt-1 text-sm" style={{ color: 'rgba(217,226,255,0.6)' }}>Masuk untuk mengelola informasi.</p>{loginError && <p className="mt-4 rounded-lg px-3 py-2 text-sm" style={{ color: '#ffb4aa', background: 'rgba(235,10,30,0.16)' }}>{loginError}</p>}<div className="mt-5 grid gap-3"><input value={username} onChange={event => setUsername(event.target.value)} autoComplete="username" required placeholder="Username" className="rounded-xl px-3 py-2.5 text-sm outline-none" style={{ color: '#eef2ff', background: '#0b1f3d', border: '1px solid rgba(217,226,255,0.2)' }} /><input value={password} onChange={event => setPassword(event.target.value)} autoComplete="current-password" required type="password" placeholder="Password" className="rounded-xl px-3 py-2.5 text-sm outline-none" style={{ color: '#eef2ff', background: '#0b1f3d', border: '1px solid rgba(217,226,255,0.2)' }} /><button disabled={loading} className="rounded-xl py-2.5 text-sm font-bold text-white disabled:opacity-50" style={{ background: '#EB0A1E' }}>{loading ? 'Memverifikasi...' : 'Masuk'}</button></div></form></div>}
+      {modalOpen && <div className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="Login"><form onSubmit={submitLogin} className="relative w-full max-w-sm rounded-2xl p-6 shadow-2xl" style={{ background: '#07122a', border: '1px solid rgba(217,226,255,0.18)' }}><button type="button" onClick={() => setModalOpen(false)} aria-label="Tutup" className="absolute right-4 top-4 p-1" style={{ color: 'rgba(217,226,255,0.7)' }}><X size={18} /></button><h2 className="font-display text-xl font-bold" style={{ color: '#eef2ff' }}>Login Admin</h2><p className="mt-1 text-sm" style={{ color: 'rgba(217,226,255,0.6)' }}>Masuk untuk mengelola informasi.</p>{loginError && <p className="mt-4 rounded-lg px-3 py-2 text-sm" style={{ color: '#ffb4aa', background: 'rgba(235,10,30,0.16)' }}>{loginError}</p>}<div className="mt-5 grid gap-3"><input value={username} onChange={event => setUsername(event.target.value)} autoComplete="username" required placeholder="Username" className="rounded-xl px-3 py-2.5 text-sm outline-none" style={{ color: '#eef2ff', background: '#0b1f3d', border: '1px solid rgba(217,226,255,0.2)' }} /><input value={password} onChange={event => setPassword(event.target.value)} autoComplete="current-password" required type="password" placeholder="Password" className="rounded-xl px-3 py-2.5 text-sm outline-none" style={{ color: '#eef2ff', background: '#0b1f3d', border: '1px solid rgba(217,226,255,0.2)' }} /><button disabled={loading} className="rounded-xl py-2.5 text-sm font-bold text-white disabled:opacity-50" style={{ background: '#EB0A1E' }}>{loading ? 'Memverifikasi...' : 'Masuk'}</button></div></form></div>}
     </main>
   );
 }

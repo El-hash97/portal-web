@@ -71,8 +71,11 @@ export async function GET() {
       return entry;
     });
 
+    // Only months with real data — no padding out to a fixed 12-month axis.
+    const populated = monthly.filter((row) => Number(row.opTotal) > 0 || Number(row.finTotal) > 0);
+
     return NextResponse.json(
-      { lines, data: monthly },
+      { lines, data: populated },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (err) {
