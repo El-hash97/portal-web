@@ -1,18 +1,29 @@
 'use client';
 
 import { useState } from 'react';
-import { Wifi, WifiOff, Loader2 } from 'lucide-react';
-import { useRealtimeStore } from '@/context/RealtimeContext';
+import { Wifi, WifiOff, Loader2, AlertTriangle, FileEdit, Mic, TrendingUp, type LucideIcon } from 'lucide-react';
+import { useRealtimeStore, type RealtimeAppKey } from '@/context/RealtimeContext';
 
-export function RealtimeToggle() {
-  const { enabled, setEnabled } = useRealtimeStore();
+/* Same icon + accent color per app as AppTotalsSummary / PortalAppCard, so
+   this settings list reads as the same visual language as the rest of the
+   portal, just listing controls instead of numbers. */
+const APPS: { key: RealtimeAppKey; label: string; icon: LucideIcon; color: string }[] = [
+  { key: 'problemProduksi', label: 'Problem Produksi',    icon: AlertTriangle, color: '#F97316' },
+  { key: 'henkaten',        label: 'e-Henkaten',          icon: FileEdit,      color: '#EB0A1E' },
+  { key: 'voiceMember',     label: 'Voice Member',        icon: Mic,           color: '#A855F7' },
+  { key: 'kaizenOrder',     label: 'Kaizen Order Sheet',  icon: TrendingUp,    color: '#10B981' },
+];
+
+function AppRealtimeRow({ appKey, label, icon: Icon, color }: { appKey: RealtimeAppKey; label: string; icon: LucideIcon; color: string }) {
+  const { apps, setAppEnabled } = useRealtimeStore();
+  const enabled = apps[appKey];
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleToggle() {
     setSaving(true);
     setError(null);
-    const ok = await setEnabled(!enabled);
+    const ok = await setAppEnabled(appKey, !enabled);
     if (!ok) setError('Gagal menyimpan pengaturan. Coba lagi.');
     setSaving(false);
   }
@@ -25,21 +36,18 @@ export function RealtimeToggle() {
       <div className="flex items-start gap-3">
         <span
           className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-          style={enabled
-            ? { background: 'rgba(16,185,129,0.12)', color: '#10B981', border: '1px solid rgba(16,185,129,0.25)' }
-            : { background: 'rgba(235,10,30,0.10)', color: '#EB0A1E', border: '1px solid rgba(235,10,30,0.25)' }
-          }
+          style={{ background: `${color}1f`, color, border: `1px solid ${color}40` }}
         >
-          {enabled ? <Wifi size={17} /> : <WifiOff size={17} />}
+          <Icon size={17} />
         </span>
         <div>
           <p className="text-[14px] font-bold tracking-tight" style={{ color: 'rgba(255,255,255,0.9)' }}>
-            Real-time Data Dashboard
+            {label}
           </p>
           <p className="text-[12.5px] mt-0.5 leading-relaxed" style={{ color: 'rgba(255,255,255,0.4)' }}>
             {enabled
-              ? 'Dashboard menampilkan data live langsung dari tiap aplikasi.'
-              : 'Dashboard mematikan tampilan data live. KPI & chart diganti placeholder.'}
+              ? 'Dashboard menampilkan data live aplikasi ini.'
+              : 'Data live dimatikan. KPI & chart aplikasi ini diganti placeholder.'}
           </p>
           {error && (
             <p className="text-[12px] mt-1.5 font-medium" style={{ color: '#EB0A1E' }}>
@@ -60,8 +68,18 @@ export function RealtimeToggle() {
         title={enabled ? 'Matikan real-time data' : 'Hidupkan real-time data'}
       >
         {saving ? <Loader2 size={14} className="animate-spin" /> : enabled ? <WifiOff size={14} /> : <Wifi size={14} />}
-        {saving ? 'Menyimpan...' : enabled ? 'Matikan Real-time' : 'Hidupkan Real-time'}
+        {saving ? 'Menyimpan...' : enabled ? 'Matikan' : 'Hidupkan'}
       </button>
+    </div>
+  );
+}
+
+export function RealtimeToggle() {
+  return (
+    <div className="flex flex-col gap-3">
+      {APPS.map((app) => (
+        <AppRealtimeRow key={app.key} appKey={app.key} label={app.label} icon={app.icon} color={app.color} />
+      ))}
     </div>
   );
 }

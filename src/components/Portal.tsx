@@ -6,7 +6,11 @@ import { RealtimeOffPlaceholder } from './RealtimeOffPlaceholder';
 import { useRealtimeStore } from '@/context/RealtimeContext';
 
 export function Portal() {
-  const { enabled, loading } = useRealtimeStore();
+  const { apps, loading } = useRealtimeStore();
+  // The home summary aggregates all 4 apps into one card; hide it only when
+  // every app's live data is off, not just one — per-app control lives on
+  // the Dashboard page itself.
+  const enabled = Object.values(apps).some(Boolean);
 
   return (
     <div className="flex-1 flex flex-col">

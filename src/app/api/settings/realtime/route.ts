@@ -5,7 +5,18 @@ import { ADMIN_SESSION_COOKIE, isDeveloperSession } from '@/lib/admin-session';
 
 export const dynamic = 'force-dynamic';
 
-const REALTIME_KEY = 'dashboard_realtime';
+// Each dashboard app gets its own on/off row in `settings`, so an admin can
+// silence one app's live data without affecting the others. A missing row
+// defaults to enabled (fresh install / never toggled = everything live).
+const APP_KEYS = ['problemProduksi', 'henkaten', 'voiceMember', 'kaizenOrder'] as const;
+type AppKey = (typeof APP_KEYS)[number];
+
+const SETTING_KEY: Record<AppKey, string> = {
+  problemProduksi: 'dashboard_realtime_problem_produksi',
+  henkaten: 'dashboard_realtime_henkaten',
+  voiceMember: 'dashboard_realtime_voice_member',
+  kaizenOrder: 'dashboard_realtime_kaizen_order',
+};
 
 // This is an app-wide "Pengaturan" control (AdminPanel's Pengaturan tab) —
 // requires the full developer role, not just any admin session, so a
@@ -15,14 +26,22 @@ async function isAdminRequest(): Promise<boolean> {
   return isDeveloperSession(cookieStore.get(ADMIN_SESSION_COOKIE)?.value);
 }
 
+async function readApps(): Promise<Record<AppKey, boolean>> {
+  const rows = await neonSql`SELECT key, value FROM settings WHERE key LIKE 'dashboard_realtime_%'`;
+  const byKey = new Map(rows.map((r) => [r.key as string, r.value as string]));
+  return Object.fromEntries(
+    APP_KEYS.map((k) => [k, byKey.get(SETTING_KEY[k]) !== 'false']),
+  ) as Record<AppKey, boolean>;
+}
+
 export async function GET() {
   try {
-    const rows = await neonSql`SELECT value FROM settings WHERE key = ${REALTIME_KEY}`;
-    const enabled = rows.length === 0 ? true : rows[0].value === 'true';
-    return NextResponse.json({ enabled }, { headers: { 'Cache-Control': 'no-store' } });
+    const apps = await readApps();
+    return NextResponse.json({ apps }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     console.error('[GET /api/settings/realtime]', err);
-    return NextResponse.json({ enabled: true }, { headers: { 'Cache-Control': 'no-store' } });
+    const allEnabled = Object.fromEntries(APP_KEYS.map((k) => [k, true])) as Record<AppKey, boolean>;
+    return NextResponse.json({ apps: allEnabled }, { headers: { 'Cache-Control': 'no-store' } });
   }
 }
 
@@ -33,15 +52,24 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json().catch(() => ({}));
-    const enabled = typeof body.enabled === 'boolean' ? body.enabled : true;
+    const patch = (body?.apps ?? {}) as Partial<Record<AppKey, boolean>>;
+    const updates = APP_KEYS.filter((k) => typeof patch[k] === 'boolean');
 
-    await neonSql`
-      INSERT INTO settings (key, value)
-      VALUES (${REALTIME_KEY}, ${enabled ? 'true' : 'false'})
-      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
-    `;
+    if (updates.length === 0) {
+      return NextResponse.json({ error: 'Tidak ada perubahan yang dikirim' }, { status: 400 });
+    }
 
-    return NextResponse.json({ enabled });
+    for (const key of updates) {
+      const value = patch[key] ? 'true' : 'false';
+      await neonSql`
+        INSERT INTO settings (key, value)
+        VALUES (${SETTING_KEY[key]}, ${value})
+        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+      `;
+    }
+
+    const apps = await readApps();
+    return NextResponse.json({ apps });
   } catch (err) {
     console.error('[POST /api/settings/realtime]', err);
     return NextResponse.json({ error: 'Gagal menyimpan pengaturan' }, { status: 500 });

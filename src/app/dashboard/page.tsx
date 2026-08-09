@@ -15,7 +15,7 @@ import { RealtimeOffPlaceholder } from '@/components/RealtimeOffPlaceholder';
 import { useRealtimeStore } from '@/context/RealtimeContext';
 
 export default function DashboardPage() {
-  const { enabled, loading } = useRealtimeStore();
+  const { apps, loading } = useRealtimeStore();
 
   if (loading) {
     return (
@@ -44,7 +44,7 @@ export default function DashboardPage() {
           name="Problem Produksi"
           blurb="Data diambil langsung dari aplikasi Problem Produksi — monitoring problem yang menghambat produksi."
         >
-          {enabled ? (
+          {apps.problemProduksi ? (
             <>
               <ProblemProduksiKpiBar />
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -65,7 +65,7 @@ export default function DashboardPage() {
           name="Henkaten"
           blurb="Data diambil langsung dari aplikasi e-Henkaten — Change Point Management."
         >
-          {enabled ? (
+          {apps.henkaten ? (
             <>
               <HenkatenKpiBar />
               <HenkatenByLineChart />
@@ -79,7 +79,7 @@ export default function DashboardPage() {
           name="Voice Member"
           blurb="Data diambil langsung dari aplikasi Voice Member — peringkat pengirim aspirasi terbanyak."
         >
-          {enabled ? (
+          {apps.voiceMember ? (
             <>
               <VoiceMemberPodium />
               <VoiceMemberTable />
@@ -93,7 +93,7 @@ export default function DashboardPage() {
           name="Kaizen Order Sheet"
           blurb="Data diambil langsung dari aplikasi Kaizen Order Sheet — pencatatan kaizen dan status penyelesaiannya."
         >
-          {enabled ? (
+          {apps.kaizenOrder ? (
             <>
               <KaizenKpiBar />
               <KaizenStatusChart />

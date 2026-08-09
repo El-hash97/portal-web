@@ -85,17 +85,17 @@ export function VoiceMemberTable() {
           </span>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overflow-y-auto max-h-[260px] scrollbar-navy">
           <table className="w-full text-[12.5px]">
-            <thead>
+            <thead className="sticky top-0 z-10 backdrop-blur-sm">
               <tr style={{ borderBottom: `1px solid ${CARD_BORDER}` }}>
-                <th className="text-left py-2 pr-2 font-medium w-10" style={{ color: TEXT_MUTED }}>
+                <th className="text-left py-2 pr-2 pl-2 font-medium w-10" style={{ color: TEXT_MUTED }}>
                   #
                 </th>
                 <th className="text-left py-2 pr-2 font-medium" style={{ color: TEXT_MUTED }}>
                   Nama
                 </th>
-                <th className="text-right py-2 pl-2 font-medium" style={{ color: TEXT_MUTED }}>
+                <th className="text-right py-2 pl-2 pr-2 font-medium" style={{ color: TEXT_MUTED }}>
                   Total Voice Member
                 </th>
               </tr>
@@ -103,7 +103,7 @@ export function VoiceMemberTable() {
             <tbody>
               {rows.map((s) => (
                 <tr key={s.member_name} style={{ borderBottom: "1px solid rgba(47,57,82,0.5)" }}>
-                  <td className="py-2 pr-2" style={{ color: TEXT_MUTED }}>
+                  <td className="py-2 pr-2 pl-2" style={{ color: TEXT_MUTED }}>
                     {s.rank}
                   </td>
                   <td className="py-2 pr-2">
@@ -114,7 +114,7 @@ export function VoiceMemberTable() {
                       </span>
                     </div>
                   </td>
-                  <td className="py-2 pl-2 text-right font-bold" style={{ color: TEXT_PRIMARY }}>
+                  <td className="py-2 pl-2 pr-2 text-right font-bold" style={{ color: TEXT_PRIMARY }}>
                     {s.total}
                   </td>
                 </tr>

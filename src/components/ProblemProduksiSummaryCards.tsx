@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PieChart as PieChartIcon, TrendingUp, TrendingDown, Minus, Clock, CheckCircle2 } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { gsap } from 'gsap';
 import { CARD_BORDER, TEXT_PRIMARY, TEXT_MUTED } from '@/lib/chartTheme';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
 
@@ -72,6 +73,7 @@ export function ProblemProduksiSummaryCards() {
   const [pic, setPic] = useState<PicSummary | null>(null);
   const [failedKpi, setFailedKpi] = useState(false);
   const [failedPic, setFailedPic] = useState(false);
+  const pieWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetch('/api/problem-produksi/kpi')
@@ -84,6 +86,33 @@ export function ProblemProduksiSummaryCards() {
       .then((d: PicSummary) => setPic(d))
       .catch(() => setFailedPic(true));
   }, []);
+
+  // Recharts' own draw animation is off (isAnimationActive={false}), so give
+  // the pie a GSAP entrance instead: a conic-gradient mask sweeps clockwise
+  // from 0deg to 360deg, revealing the ring from nothing to fully drawn —
+  // a true circular reveal rather than just a rotate/fade.
+  useEffect(() => {
+    const el = pieWrapRef.current;
+    if (!el || !pic || pic.items.length === 0) return;
+
+    const sweep = { angle: 0 };
+    const tween = gsap.to(sweep, {
+      angle: 360,
+      duration: 2.6,
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        const mask = `conic-gradient(from -90deg, #000 ${sweep.angle}deg, transparent ${sweep.angle}deg)`;
+        el.style.maskImage = mask;
+        el.style.webkitMaskImage = mask;
+      },
+    });
+
+    return () => {
+      tween.kill();
+      el.style.maskImage = '';
+      el.style.webkitMaskImage = '';
+    };
+  }, [pic]);
 
   const change = kpi?.monthChangePercent ?? 0;
   // More problems this month is worse, not better — red for an increase,
@@ -108,24 +137,26 @@ export function ProblemProduksiSummaryCards() {
           <p className="text-[12px] py-6 text-center" style={{ color: TEXT_MUTED }}>Belum ada data.</p>
         ) : (
           <div className="flex items-center gap-4">
-            <PieChart width={104} height={104}>
-              <Pie
-                data={pic.items}
-                dataKey="count"
-                nameKey="pic"
-                cx="50%"
-                cy="50%"
-                innerRadius={28}
-                outerRadius={50}
-                paddingAngle={pic.items.length > 1 ? 2 : 0}
-                isAnimationActive={false}
-              >
-                {pic.items.map((item, i) => (
-                  <Cell key={item.pic} fill={picColor(i)} stroke="none" />
-                ))}
-              </Pie>
-              <Tooltip content={<PicTooltip />} />
-            </PieChart>
+            <div ref={pieWrapRef} style={{ transformOrigin: '50% 50%' }}>
+              <PieChart width={104} height={104}>
+                <Pie
+                  data={pic.items}
+                  dataKey="count"
+                  nameKey="pic"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={28}
+                  outerRadius={50}
+                  paddingAngle={pic.items.length > 1 ? 2 : 0}
+                  isAnimationActive={false}
+                >
+                  {pic.items.map((item, i) => (
+                    <Cell key={item.pic} fill={picColor(i)} stroke="none" />
+                  ))}
+                </Pie>
+                <Tooltip content={<PicTooltip />} />
+              </PieChart>
+            </div>
 
             <ul className="flex-1 min-w-0 flex flex-col gap-1.5">
               {pic.items.slice(0, 4).map((item, i) => (
