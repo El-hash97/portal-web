@@ -10,6 +10,7 @@ import { ProblemProduksiChart } from '@/components/ProblemProduksiChart';
 import { ProblemProduksiSummaryCards } from '@/components/ProblemProduksiSummaryCards';
 import { KaizenKpiBar } from '@/components/KaizenKpiBar';
 import { KaizenStatusChart } from '@/components/KaizenStatusChart';
+import { KaizenSummaryCards } from '@/components/KaizenSummaryCards';
 import { VoiceMemberPodium } from '@/components/VoiceMemberPodium';
 import { VoiceMemberTable } from '@/components/VoiceMemberTable';
 import { RealtimeOffPlaceholder } from '@/components/RealtimeOffPlaceholder';
@@ -104,7 +105,14 @@ export default function DashboardPage() {
           {apps.kaizenOrder ? (
             <>
               <KaizenKpiBar />
-              <KaizenStatusChart />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                <div className="lg:col-span-2 h-full">
+                  <KaizenStatusChart />
+                </div>
+                <div className="lg:col-span-1">
+                  <KaizenSummaryCards />
+                </div>
+              </div>
             </>
           ) : (
             <RealtimeOffPlaceholder />
