@@ -55,6 +55,33 @@ export function animateHorizontalBars(container: Element, stagger = 0.08) {
 }
 
 /**
+ * Donut/pie entrance: a conic-gradient mask sweeps clockwise from 0deg to
+ * 360deg across `el`, revealing the ring from nothing to fully drawn — a
+ * true circular reveal rather than just a rotate/fade. Plays once the chart
+ * is scrolled into view.
+ *
+ * Returns the driving timeline so the caller can `.kill()` it on unmount;
+ * because the timeline carries a ScrollTrigger, killing the timeline alone
+ * does not kill that ScrollTrigger instance — callers should also call
+ * `tl.scrollTrigger?.kill()` in their cleanup.
+ */
+export function animatePieSweep(el: HTMLElement, duration = 2.6): gsap.core.Timeline {
+  const sweep = { angle: 0 };
+  const tl = gsap.timeline({ scrollTrigger: scrollReveal(el) });
+  tl.to(sweep, {
+    angle: 360,
+    duration,
+    ease: 'power2.inOut',
+    onUpdate: () => {
+      const mask = `conic-gradient(from -90deg, #000 ${sweep.angle}deg, transparent ${sweep.angle}deg)`;
+      el.style.maskImage = mask;
+      el.style.webkitMaskImage = mask;
+    },
+  });
+  return tl;
+}
+
+/**
  * Line series: each line "draws" left to right; its dots fade in as the line
  * reaches them. Plays once the chart is scrolled into view.
  */

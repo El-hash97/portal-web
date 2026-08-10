@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { PieChart as PieChartIcon, TrendingUp, TrendingDown, Minus, Clock, CheckCircle2 } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip } from 'recharts';
-import { gsap } from 'gsap';
 import { CARD_BORDER, TEXT_PRIMARY, TEXT_MUTED } from '@/lib/chartTheme';
+import { animatePieSweep } from '@/lib/chartAnimate';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
 
 interface KpiSummary {
@@ -88,27 +88,16 @@ export function ProblemProduksiSummaryCards() {
   }, []);
 
   // Recharts' own draw animation is off (isAnimationActive={false}), so give
-  // the pie a GSAP entrance instead: a conic-gradient mask sweeps clockwise
-  // from 0deg to 360deg, revealing the ring from nothing to fully drawn —
-  // a true circular reveal rather than just a rotate/fade.
+  // the pie a GSAP entrance instead via the shared conic-gradient sweep.
   useEffect(() => {
     const el = pieWrapRef.current;
     if (!el || !pic || pic.items.length === 0) return;
 
-    const sweep = { angle: 0 };
-    const tween = gsap.to(sweep, {
-      angle: 360,
-      duration: 2.6,
-      ease: 'power2.inOut',
-      onUpdate: () => {
-        const mask = `conic-gradient(from -90deg, #000 ${sweep.angle}deg, transparent ${sweep.angle}deg)`;
-        el.style.maskImage = mask;
-        el.style.webkitMaskImage = mask;
-      },
-    });
+    const tl = animatePieSweep(el);
 
     return () => {
-      tween.kill();
+      tl.scrollTrigger?.kill();
+      tl.kill();
       el.style.maskImage = '';
       el.style.webkitMaskImage = '';
     };

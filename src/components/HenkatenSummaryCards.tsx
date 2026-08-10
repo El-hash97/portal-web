@@ -16,7 +16,6 @@ import {
   CartesianGrid,
 } from 'recharts';
 import type { RenderableText } from 'recharts';
-import { gsap } from 'gsap';
 import {
   CARD_BORDER,
   TEXT_PRIMARY,
@@ -26,7 +25,7 @@ import {
   tickStyle,
   categoryColor,
 } from '@/lib/chartTheme';
-import { animateHorizontalBars } from '@/lib/chartAnimate';
+import { animateHorizontalBars, animatePieSweep } from '@/lib/chartAnimate';
 
 interface CategoryItem {
   category: string;
@@ -125,27 +124,17 @@ export function HenkatenSummaryCards() {
       .catch(() => setFailedStatus(true));
   }, []);
 
-  // Same conic-gradient sweep-mask reveal as ProblemProduksiSummaryCards' PIC pie:
-  // a mask sweeps clockwise from 0deg to 360deg, revealing the ring from
-  // nothing to fully drawn.
+  // Same conic-gradient sweep-mask reveal as ProblemProduksiSummaryCards' PIC pie,
+  // via the shared helper.
   useEffect(() => {
     const el = pieWrapRef.current;
     if (!el || !category || category.items.length === 0) return;
 
-    const sweep = { angle: 0 };
-    const tween = gsap.to(sweep, {
-      angle: 360,
-      duration: 2.6,
-      ease: 'power2.inOut',
-      onUpdate: () => {
-        const mask = `conic-gradient(from -90deg, #000 ${sweep.angle}deg, transparent ${sweep.angle}deg)`;
-        el.style.maskImage = mask;
-        el.style.webkitMaskImage = mask;
-      },
-    });
+    const tl = animatePieSweep(el);
 
     return () => {
-      tween.kill();
+      tl.scrollTrigger?.kill();
+      tl.kill();
       el.style.maskImage = '';
       el.style.webkitMaskImage = '';
     };

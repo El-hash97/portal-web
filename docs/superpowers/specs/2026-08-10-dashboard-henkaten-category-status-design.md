@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Henkaten dashboard section currently shows only `HenkatenKpiBar` + `HenkatenByLineChart` (per-line totals). This adds a category breakdown (donut, with percentages) and a status breakdown (Completed / On Progress / Open, derived from `date_start`/`date_finish`), laid out 2:1 exactly like the Problem Produksi section.
+The Henkaten dashboard section currently shows only `HenkatenKpiBar` + `HenkatenByLineChart` (per-line totals). This adds a category breakdown (donut, with percentages) and a status breakdown (Completed / On Progress / Open, derived from `date_finish`), laid out 2:1 exactly like the Problem Produksi section.
 
 ## Scope
 
