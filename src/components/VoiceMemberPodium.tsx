@@ -113,7 +113,22 @@ export function VoiceMemberPodium() {
               className="flex flex-col items-center gap-2"
               style={{ order: RANK_VISUAL_ORDER[rank] }}
             >
-              <VoiceMemberAvatar name={s.member_name} photo={s.profile_photo} size={rank === 1 ? 56 : 44} />
+              <div className="relative">
+                {rank === 1 && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src="/mahkota.png"
+                    alt="Mahkota"
+                    className="absolute -top-10 left-1/2 -translate-x-1/2 z-10"
+                    style={{
+                      width: 56,
+                      height: 56,
+                      filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.4))",
+                    }}
+                  />
+                )}
+                <VoiceMemberAvatar name={s.member_name} photo={s.profile_photo} size={rank === 1 ? 56 : 44} />
+              </div>
               <span
                 className="text-[10px] sm:text-[11px] font-bold text-center leading-tight max-w-[110px]"
                 style={{ color: TEXT_PRIMARY }}
