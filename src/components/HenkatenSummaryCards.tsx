@@ -91,7 +91,7 @@ export function HenkatenSummaryCards() {
   }, [category]);
 
   return (
-    <div className="flex flex-col gap-3 h-full">
+    <div className="flex flex-col gap-3 mt-3 h-full">
       {/* Card 1 — Henkaten per Category donut */}
       <StatCard>
         <CardHeader icon={<PieChartIcon size={14} />} label="Henkaten per Category" />

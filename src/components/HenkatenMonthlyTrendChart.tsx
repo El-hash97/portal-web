@@ -36,7 +36,7 @@ interface TrendState {
   data: TrendResponse;
 }
 
-const CHART_H = 240;
+const CHART_H = 180;
 
 function ChartTooltip({
   active,
@@ -156,7 +156,7 @@ export function HenkatenMonthlyTrendChart() {
                 key={i}
                 className="w-2 rounded-t-md animate-pulse"
                 style={{
-                  height: Math.round(150 * ratio),
+                  height: Math.round(110 * ratio),
                   background: "rgba(217,226,255,0.10)",
                 }}
               />
