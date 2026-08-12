@@ -13,6 +13,7 @@ import { KaizenStatusChart } from '@/components/KaizenStatusChart';
 import { KaizenSummaryCards } from '@/components/KaizenSummaryCards';
 import { VoiceMemberPodium } from '@/components/VoiceMemberPodium';
 import { VoiceMemberTable } from '@/components/VoiceMemberTable';
+import { VoiceMemberSummaryCards } from '@/components/VoiceMemberSummaryCards';
 import { RealtimeOffPlaceholder } from '@/components/RealtimeOffPlaceholder';
 import { useRealtimeStore } from '@/context/RealtimeContext';
 
@@ -91,7 +92,14 @@ export default function DashboardPage() {
           {apps.voiceMember ? (
             <>
               <VoiceMemberPodium />
-              <VoiceMemberTable />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                <div className="lg:col-span-2 h-full">
+                  <VoiceMemberTable />
+                </div>
+                <div className="lg:col-span-1">
+                  <VoiceMemberSummaryCards />
+                </div>
+              </div>
             </>
           ) : (
             <RealtimeOffPlaceholder />
