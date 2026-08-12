@@ -25,9 +25,9 @@ interface ActiveAccountsResponse {
 }
 
 /** Shared shell for the two stacked cards, matching ProblemProduksiSummaryCards. */
-function StatCard({ children }: { children: React.ReactNode }) {
+function StatCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className="font-data rounded-xl px-3.5 py-3" style={{ border: `1px solid ${CARD_BORDER}` }}>
+    <div className={`font-data rounded-xl px-3.5 py-3 ${className}`} style={{ border: `1px solid ${CARD_BORDER}` }}>
       {children}
     </div>
   );
@@ -140,7 +140,7 @@ export function VoiceMemberSummaryCards() {
       </StatCard>
 
       {/* Card 2 — Pengguna Aktif number stat (not a chart) */}
-      <StatCard>
+      <StatCard className="pb-5">
         <CardHeader icon={<UserCheck size={14} />} label="Pengguna Aktif" />
         {failedActive || !active ? (
           <div className="h-[34px] w-16 rounded animate-pulse" style={{ background: 'rgba(217,226,255,0.10)' }} />
