@@ -185,7 +185,7 @@ export function KaizenStatusChart() {
 
   return (
     <div
-      className="font-data rounded-xl px-3 sm:px-4 pt-3 sm:pt-3.5 pb-3 sm:pb-3.5 mt-3"
+      className="font-data rounded-xl px-3 sm:px-4 pt-3 sm:pt-3.5 pb-3 sm:pb-3.5 mt-3 h-full flex flex-col"
       style={{ border: `1px solid ${CARD_BORDER}` }}
     >
       <div className="flex items-center gap-2 pl-1 sm:pl-2 mb-3">
@@ -198,74 +198,92 @@ export function KaizenStatusChart() {
         </span>
       </div>
 
-      {failed ? (
-        <div className="flex items-center justify-center" style={{ height: MIN_CHART_H }}>
-          <span className="text-[13px]" style={{ color: TEXT_MUTED }}>
-            Data Kaizen Order Sheet per bulan tidak tersedia.
-          </span>
-        </div>
-      ) : !resp ? (
-        <div
-          className="flex flex-col justify-center gap-3 px-2"
-          style={{ height: MIN_CHART_H }}
-          aria-hidden="true"
-        >
-          {SKELETON_RATIOS.map((ratio, i) => (
-            <div
-              key={i}
-              className="h-6 rounded-r-md animate-pulse"
-              style={{ width: `${Math.round(ratio * 100)}%`, background: "rgba(217,226,255,0.10)" }}
-            />
-          ))}
-        </div>
-      ) : !hasData ? (
-        <div className="flex items-center justify-center" style={{ height: MIN_CHART_H }}>
-          <span className="text-[13px]" style={{ color: TEXT_MUTED }}>
-            Belum ada data.
-          </span>
-        </div>
-      ) : (
-        <div ref={chartRef} style={{ height: chartHeight }} role="img" aria-label={summary}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={rows}
-              layout="vertical"
-              margin={{ top: 4, right: 36, left: 0, bottom: 4 }}
-            >
-              <CartesianGrid stroke={GRID_LINE} strokeDasharray="3 3" horizontal={false} />
-              <XAxis
-                type="number"
-                allowDecimals={false}
-                axisLine={{ stroke: AXIS_LINE }}
-                tickLine={{ stroke: AXIS_LINE }}
-                tick={tickStyle}
+      <div className="flex-1 flex flex-col justify-center">
+        {failed ? (
+          <div className="flex items-center justify-center" style={{ height: MIN_CHART_H }}>
+            <span className="text-[13px]" style={{ color: TEXT_MUTED }}>
+              Data Kaizen Order Sheet per bulan tidak tersedia.
+            </span>
+          </div>
+        ) : !resp ? (
+          <div
+            className="flex flex-col justify-center gap-3 px-2"
+            style={{ height: MIN_CHART_H }}
+            aria-hidden="true"
+          >
+            {SKELETON_RATIOS.map((ratio, i) => (
+              <div
+                key={i}
+                className="h-6 rounded-r-md animate-pulse"
+                style={{ width: `${Math.round(ratio * 100)}%`, background: "rgba(217,226,255,0.10)" }}
               />
-              <YAxis
-                type="category"
-                dataKey="month"
-                width={40}
-                axisLine={{ stroke: AXIS_LINE }}
-                tickLine={{ stroke: AXIS_LINE }}
-                tick={tickStyle}
-              />
-              <Tooltip cursor={{ fill: "rgba(217,226,255,0.06)" }} content={<ChartTooltip />} />
-              <Legend
-                iconType="square"
-                iconSize={9}
-                wrapperStyle={{
-                  fontSize: 11,
-                  fontFamily: "var(--font-data)",
-                  color: TEXT_MUTED,
-                }}
-              />
+            ))}
+          </div>
+        ) : !hasData ? (
+          <div className="flex items-center justify-center" style={{ height: MIN_CHART_H }}>
+            <span className="text-[13px]" style={{ color: TEXT_MUTED }}>
+              Belum ada data.
+            </span>
+          </div>
+        ) : (
+          <div ref={chartRef} style={{ height: chartHeight }} role="img" aria-label={summary}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={rows}
+                layout="vertical"
+                margin={{ top: 4, right: 36, left: 0, bottom: 4 }}
+              >
+                <CartesianGrid stroke={GRID_LINE} strokeDasharray="3 3" horizontal={false} />
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  axisLine={{ stroke: AXIS_LINE }}
+                  tickLine={{ stroke: AXIS_LINE }}
+                  tick={tickStyle}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="month"
+                  width={40}
+                  axisLine={{ stroke: AXIS_LINE }}
+                  tickLine={{ stroke: AXIS_LINE }}
+                  tick={tickStyle}
+                />
+                <Tooltip cursor={{ fill: "rgba(217,226,255,0.06)" }} content={<ChartTooltip />} />
+                <Legend
+                  iconType="square"
+                  iconSize={9}
+                  wrapperStyle={{
+                    fontSize: 11,
+                    fontFamily: "var(--font-data)",
+                    color: TEXT_MUTED,
+                  }}
+                />
 
-              {OP_STATUSES.map((status) => (
+                {OP_STATUSES.map((status) => (
+                  <Bar
+                    key={status}
+                    dataKey={status}
+                    stackId="op"
+                    name={status}
+                    fill={STATUS_COLOR[status]}
+                    maxBarSize={20}
+                    isAnimationActive={false}
+                  >
+                    <LabelList
+                      position="right"
+                      formatter={hideZero}
+                      style={labelStyle}
+                      valueAccessor={(entry) => opLabelValue(entry.payload as MonthRow, status)}
+                    />
+                  </Bar>
+                ))}
+
                 <Bar
-                  key={status}
-                  dataKey={status}
-                  stackId="op"
-                  name={status}
-                  fill={STATUS_COLOR[status]}
+                  dataKey={FINISH_STATUS}
+                  stackId="finish"
+                  name={FINISH_STATUS}
+                  fill={STATUS_COLOR[FINISH_STATUS]}
                   maxBarSize={20}
                   isAnimationActive={false}
                 >
@@ -273,30 +291,14 @@ export function KaizenStatusChart() {
                     position="right"
                     formatter={hideZero}
                     style={labelStyle}
-                    valueAccessor={(entry) => opLabelValue(entry.payload as MonthRow, status)}
+                    dataKey={FINISH_STATUS}
                   />
                 </Bar>
-              ))}
-
-              <Bar
-                dataKey={FINISH_STATUS}
-                stackId="finish"
-                name={FINISH_STATUS}
-                fill={STATUS_COLOR[FINISH_STATUS]}
-                maxBarSize={20}
-                isAnimationActive={false}
-              >
-                <LabelList
-                  position="right"
-                  formatter={hideZero}
-                  style={labelStyle}
-                  dataKey={FINISH_STATUS}
-                />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      )}
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

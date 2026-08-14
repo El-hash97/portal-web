@@ -1,12 +1,16 @@
 'use client';
 
 import { HeroSection } from './HeroSection';
-import { HenkatenKpiBar } from './HenkatenKpiBar';
+import { AppTotalsSummary } from './AppTotalsSummary';
 import { RealtimeOffPlaceholder } from './RealtimeOffPlaceholder';
 import { useRealtimeStore } from '@/context/RealtimeContext';
 
 export function Portal() {
-  const { enabled, loading } = useRealtimeStore();
+  const { apps, loading } = useRealtimeStore();
+  // The home summary aggregates all 4 apps into one card; hide it only when
+  // every app's live data is off, not just one — per-app control lives on
+  // the Dashboard page itself.
+  const enabled = Object.values(apps).some(Boolean);
 
   return (
     <div className="flex-1 flex flex-col">
@@ -20,7 +24,7 @@ export function Portal() {
                 style={{ background: 'rgba(217,226,255,0.06)', marginTop: 12 }}
               />
             ) : enabled ? (
-              <HenkatenKpiBar />
+              <AppTotalsSummary />
             ) : (
               <RealtimeOffPlaceholder />
             )}

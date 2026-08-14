@@ -22,42 +22,61 @@ body {
   animation: fadeUp 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
-/* ── Moving / snake border animation for portal app cards ── */
-
-@keyframes snake-border {
-  0%   { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+/* ── Transparent scroll containers: track stays invisible, thumb is a
+   low-opacity navy bar (no white browser-default scrollbar) ── */
+.scrollbar-navy {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(30, 64, 175, 0.35) transparent;
 }
+
+.scrollbar-navy::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-navy::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-navy::-webkit-scrollbar-thumb {
+  background-color: rgba(30, 64, 175, 0.35);
+  border-radius: 999px;
+}
+
+.scrollbar-navy::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(30, 64, 175, 0.5);
+}
+
+/* ── Portal app cards: idle border sits at the app's accent color;
+   hovering brightens the whole border + adds a soft glow, all in one
+   even ring (no partial-arc / rotating segment) ── */
 
 .snake-border-card {
   position: relative;
   border-radius: 1rem;
   overflow: hidden;
   background: #030d25;
+  border: 2px solid var(--card-accent-border, rgba(235, 10, 30, 0.55));
+  /* Explicit "off" shadow with the same layer count as the hover state —
+     without this, the browser transitions from an implicit `none`, which
+     doesn't interpolate cleanly and reads as an instant pop instead of a
+     fade. */
+  box-shadow: 0 0 0 0 rgba(0, 0, 0, 0), 0 0 0 0 rgba(0, 0, 0, 0);
+  transition: border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.snake-border-card::before {
-  content: '';
-  position: absolute;
-  width: 150%;
-  height: 150%;
-  top: -25%;
-  left: -25%;
-  background: conic-gradient(transparent 0deg, transparent 260deg, #eb0a1e 340deg, transparent 360deg);
-  animation: snake-border 4s linear infinite;
-  z-index: 1;
-}
-
-.snake-border-card.snake-border-amber::before {
-  background: conic-gradient(transparent 0deg, transparent 260deg, #f59e0b 340deg, transparent 360deg);
+.snake-border-card:hover,
+.snake-border-card:focus-visible {
+  border-color: var(--card-accent, #eb0a1e);
+  box-shadow: 0 0 0 1px var(--card-accent, #eb0a1e), 0 0 20px -4px var(--card-accent, #eb0a1e);
 }
 
 .snake-border-card::after {
   content: '';
   position: absolute;
-  inset: 1.5px;
+  inset: 0;
   background: radial-gradient(125% 125% at 50% 10%, #000 40%, #004b8e 100%);
-  border-radius: calc(1rem - 1.5px);
+  border-radius: inherit;
   z-index: 2;
 }
 

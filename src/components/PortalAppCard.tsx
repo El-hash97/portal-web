@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import {
   Wrench, FileEdit, ClipboardList, TrendingUp, Mic, AlertTriangle, FileCheck2, ArrowUpRight,
 } from 'lucide-react';
@@ -13,26 +14,58 @@ interface PortalAppCardProps {
 }
 
 /* Icon + short blurb matched to the reference design, keyed by app name.
-   Falls back to the app's own icon/kategori for anything added later. */
-const CARD_META: Record<string, { icon: typeof FileEdit; blurb: string }> = {
-  'e-Henkaten':          { icon: FileEdit,      blurb: 'Change Point Management' },
-  'Form BNF':            { icon: ClipboardList, blurb: 'Problem Report (PDF)' },
-  'Kaizen Order Sheet':  { icon: TrendingUp,     blurb: 'Kaizen Activity Management' },
-  'Voice Member':        { icon: Mic,            blurb: 'Aspirasi & Keluhan' },
-  'Problem Produksi':    { icon: AlertTriangle,  blurb: 'Real-time Monitoring & Tracking' },
-  'Rekap Laporan 5W':    { icon: FileCheck2,     blurb: '5W Analysis & Report' },
+   Falls back to the app's own icon/kategori for anything added later. Each
+   app gets its own accent color (icon, icon badge, border, hover ring,
+   "Open" link) and its own photo background (from assets/backgrounds/) so
+   the grid reads as varied rather than one flat tint. */
+const DEFAULT_ICON_COLOR = 'rgba(217,226,255,0.9)';
+
+const CARD_META: Record<string, { icon: typeof FileEdit; blurb: string; color: string; bg: string }> = {
+  'e-Henkaten':          { icon: FileEdit,      blurb: 'Change Point Management',          color: '#EB0A1E', bg: '/backgrounds/card-e-henkaten.jpeg' },
+  'Form BNF':            { icon: ClipboardList, blurb: 'Problem Report (PDF)',              color: '#3B82F6', bg: '/backgrounds/card-form-bnf.jpeg' },
+  'Kaizen Order Sheet':  { icon: TrendingUp,     blurb: 'Kaizen Activity Management',        color: '#10B981', bg: '/backgrounds/card-kaizen-order.jpeg' },
+  'Voice Member':        { icon: Mic,            blurb: 'Aspirasi & Keluhan',                color: '#A855F7', bg: '/backgrounds/card-voice-member.jpeg' },
+  'Problem Produksi':    { icon: AlertTriangle,  blurb: 'Real-time Monitoring & Tracking',   color: '#F97316', bg: '/backgrounds/card-problem-produksi.jpeg' },
+  'Rekap Laporan 5W':    { icon: FileCheck2,     blurb: '5W Analysis & Report',              color: '#0EA5E9', bg: '/backgrounds/card-recap-report.jpeg' },
 };
 
 export function PortalAppCard({ app, index }: PortalAppCardProps) {
   const meta = CARD_META[app.nama];
   const Icon = meta?.icon ?? ICON_MAP[app.icon] ?? ICON_MAP.box;
   const blurb = meta?.blurb ?? app.kategori;
+  const color = meta?.color ?? DEFAULT_ICON_COLOR;
+  const bg = meta?.bg;
   const inMaintenance = app.maintenance ?? false;
   const hasLink = !!app.link && app.link !== '#';
   const number = String(index + 1).padStart(2, '0');
 
+  // Maintenance always reads as amber (a real status signal); otherwise the
+  // app's own accent drives both the idle border and its hover brightening.
+  const accent = inMaintenance ? '#F59E0B' : color;
+  const cssVars = {
+    '--card-accent': accent,
+    '--card-accent-border': `${accent}8c`,
+  } as React.CSSProperties;
+
   const body = (
     <div className="snake-border-content relative overflow-hidden p-6 h-full flex flex-col items-center justify-center text-center transition-transform duration-300 group-hover:scale-[1.02]">
+      {bg && (
+        <>
+          <Image
+            src={bg}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 33vw, 50vw"
+            className="object-cover object-center"
+          />
+          {/* Scrim: keeps icon/text legible, eases up slightly on hover so
+              the photo reads through a bit more. */}
+          <div
+            className="absolute inset-0 transition-opacity duration-300 group-hover:opacity-85"
+            style={{ background: 'linear-gradient(180deg, rgba(3,13,37,0.32) 0%, rgba(3,13,37,0.86) 66%, rgba(3,13,37,0.95) 100%)' }}
+          />
+        </>
+      )}
       <GradientBars
         numBars={7}
         gradientFrom="rgb(12, 1, 60)"
@@ -57,7 +90,12 @@ export function PortalAppCard({ app, index }: PortalAppCardProps) {
       )}
 
       <div className="relative z-10 flex flex-col items-center">
-        <Icon size={34} className="mb-3.5" style={{ color: 'rgba(217,226,255,0.9)' }} />
+        <span
+          className="w-14 h-14 rounded-xl flex items-center justify-center mb-3.5"
+          style={{ background: `${color}1f`, border: `1px solid ${color}40` }}
+        >
+          <Icon size={26} style={{ color }} />
+        </span>
 
         <h3 className="font-mono-label text-[13px] font-bold uppercase tracking-wide mb-1.5" style={{ color: 'rgba(217,226,255,0.95)' }}>
           {app.nama}
@@ -68,7 +106,7 @@ export function PortalAppCard({ app, index }: PortalAppCardProps) {
 
         <div
           className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide transition-all duration-200 group-hover:gap-2"
-          style={{ color: inMaintenance ? '#F59E0B' : hasLink ? 'rgba(217,226,255,0.5)' : 'rgba(217,226,255,0.25)' }}
+          style={{ color: inMaintenance ? '#F59E0B' : hasLink ? color : 'rgba(217,226,255,0.25)' }}
         >
           {inMaintenance ? 'Maintenance' : hasLink ? 'Open' : 'Link Belum Diisi'}
           {!inMaintenance && hasLink && (
@@ -79,11 +117,11 @@ export function PortalAppCard({ app, index }: PortalAppCardProps) {
     </div>
   );
 
-  const cardClass = `relative group snake-border-card h-48 sm:h-52 ${inMaintenance ? 'snake-border-amber' : ''}`;
+  const cardClass = 'relative group snake-border-card h-48 sm:h-52';
 
   if (inMaintenance) {
     return (
-      <div className={cardClass} title="Sedang dalam maintenance">
+      <div className={cardClass} style={cssVars} title="Sedang dalam maintenance">
         {body}
       </div>
     );
@@ -91,7 +129,7 @@ export function PortalAppCard({ app, index }: PortalAppCardProps) {
 
   if (!hasLink) {
     return (
-      <div className={cardClass} title="Link belum diisi">
+      <div className={cardClass} style={cssVars} title="Link belum diisi">
         {body}
       </div>
     );
@@ -103,6 +141,7 @@ export function PortalAppCard({ app, index }: PortalAppCardProps) {
       target="_blank"
       rel="noopener noreferrer"
       className={cardClass}
+      style={cssVars}
     >
       {body}
     </a>

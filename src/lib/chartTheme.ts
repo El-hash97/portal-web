@@ -36,3 +36,25 @@ export function lineColor(name: string): string {
   for (let i = 0; i < name.length; i++) hash += name.charCodeAt(i);
   return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
 }
+
+/**
+ * Fixed colors per henkaten root-cause category (4M) so each category reads
+ * the same across every chart. Keyed by the exact `category` values stored
+ * in `henkaten_records`.
+ */
+const CATEGORY_COLORS: Record<string, string> = {
+  Machine: "#3B82F6",
+  Material: "#F59E0B",
+  Methode: "#A855F7",
+  Man: "#10B981",
+};
+
+/** Stable color for a henkaten category, including ones not yet in CATEGORY_COLORS. */
+export function categoryColor(name: string): string {
+  const known = CATEGORY_COLORS[name];
+  if (known) return known;
+
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash += name.charCodeAt(i);
+  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
+}
