@@ -173,7 +173,11 @@ export function KaizenSummaryCards() {
                     <Cell key={item.category} fill={catColor(i)} stroke="none" />
                   ))}
                 </Pie>
-                <Tooltip content={<CatTooltip />} />
+                <Tooltip
+                  content={<CatTooltip />}
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ zIndex: 50, pointerEvents: 'none' }}
+                />
               </PieChart>
             </div>
 

@@ -122,7 +122,11 @@ export function HenkatenSummaryCards() {
                     <Cell key={item.category} fill={categoryColor(item.category)} stroke="none" />
                   ))}
                 </Pie>
-                <Tooltip content={<CategoryTooltip />} />
+                <Tooltip
+                  content={<CategoryTooltip />}
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ zIndex: 50, pointerEvents: 'none' }}
+                />
               </PieChart>
             </div>
 

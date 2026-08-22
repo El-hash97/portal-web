@@ -77,6 +77,15 @@ export function animatePieSweep(el: HTMLElement, duration = 2.6): gsap.core.Time
       el.style.maskImage = mask;
       el.style.webkitMaskImage = mask;
     },
+    // A fully-swept mask (360deg) is visually a no-op on the donut itself, but
+    // CSS mask only paints within `el`'s own box — left attached, it silently
+    // clips anything rendered outside that box, like a Recharts tooltip that
+    // escapes the small chart's bounds. Drop it once the reveal is done so
+    // nothing downstream gets clipped by a mask nobody needs anymore.
+    onComplete: () => {
+      el.style.maskImage = '';
+      el.style.webkitMaskImage = '';
+    },
   });
   return tl;
 }

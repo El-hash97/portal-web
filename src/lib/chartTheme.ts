@@ -58,3 +58,19 @@ export function categoryColor(name: string): string {
   for (let i = 0; i < name.length; i++) hash += name.charCodeAt(i);
   return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
 }
+
+/** Fixed colors for the two-way henkaten completion status. */
+const STATUS_COLORS: Record<string, string> = {
+  "On Progress": "#F59E0B",
+  Finish: "#10B981",
+};
+
+/** Stable color for a henkaten status, including ones not yet in STATUS_COLORS. */
+export function statusColor(name: string): string {
+  const known = STATUS_COLORS[name];
+  if (known) return known;
+
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash += name.charCodeAt(i);
+  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
+}
