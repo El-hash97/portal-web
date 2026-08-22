@@ -122,7 +122,11 @@ export function VoiceMemberSummaryCards() {
                     <Cell key={item.line} fill={lineColor(item.line)} stroke="none" />
                   ))}
                 </Pie>
-                <Tooltip content={<LineTooltip />} />
+                <Tooltip
+                  content={<LineTooltip />}
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ zIndex: 50, pointerEvents: 'none' }}
+                />
               </PieChart>
             </div>
 

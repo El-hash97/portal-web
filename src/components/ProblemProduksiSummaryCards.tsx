@@ -143,7 +143,11 @@ export function ProblemProduksiSummaryCards() {
                     <Cell key={item.pic} fill={picColor(i)} stroke="none" />
                   ))}
                 </Pie>
-                <Tooltip content={<PicTooltip />} />
+                <Tooltip
+                  content={<PicTooltip />}
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ zIndex: 50, pointerEvents: 'none' }}
+                />
               </PieChart>
             </div>
 
