@@ -4,6 +4,7 @@ import { PageHero } from '@/components/PageHero';
 import { DashboardAppSection } from '@/components/DashboardAppSection';
 import { HenkatenKpiBar } from '@/components/HenkatenKpiBar';
 import { HenkatenByLineChart } from '@/components/HenkatenByLineChart';
+import { HenkatenLineStatusChart } from '@/components/HenkatenLineStatusChart';
 import { HenkatenSummaryCards } from '@/components/HenkatenSummaryCards';
 import { ProblemProduksiKpiBar } from '@/components/ProblemProduksiKpiBar';
 import { ProblemProduksiChart } from '@/components/ProblemProduksiChart';
@@ -79,6 +80,7 @@ export default function DashboardPage() {
                   <HenkatenSummaryCards />
                 </div>
               </div>
+              <HenkatenLineStatusChart />
             </>
           ) : (
             <RealtimeOffPlaceholder />
