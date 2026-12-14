@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { problemProduksi } from '@/db/problemProduksi';
+import { problemStatusDate } from '@/db/problemProduksi';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,13 +15,7 @@ function yearMonth(d: Date): string {
 
 export async function GET() {
   try {
-    const { data, error } = await problemProduksi.database
-      .from('problems')
-      .select('status, date');
-
-    if (error) throw new Error(error.message);
-
-    const rows = (data ?? []) as { status: string; date: string }[];
+    const rows = await problemStatusDate();
     const onProgress = rows.filter((r) => r.status === 'On progress').length;
     const finish = rows.filter((r) => r.status === 'Finish').length;
 

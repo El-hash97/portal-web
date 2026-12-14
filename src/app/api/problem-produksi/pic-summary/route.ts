@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { problemProduksi } from '@/db/problemProduksi';
+import { problemPic } from '@/db/problemProduksi';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,13 +7,7 @@ const UNKNOWN_PIC = 'Tidak diketahui';
 
 export async function GET() {
   try {
-    const { data, error } = await problemProduksi.database
-      .from('problems')
-      .select('picPerbaikan');
-
-    if (error) throw new Error(error.message);
-
-    const rows = (data ?? []) as { picPerbaikan: string | null }[];
+    const rows = await problemPic();
     const total = rows.length;
 
     const counts = new Map<string, number>();

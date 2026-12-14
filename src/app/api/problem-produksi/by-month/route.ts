@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { problemProduksi } from '@/db/problemProduksi';
+import { problemDateLineStatus } from '@/db/problemProduksi';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,13 +18,7 @@ interface ProblemRow {
 
 export async function GET() {
   try {
-    const { data, error } = await problemProduksi.database
-      .from('problems')
-      .select('date, line, status');
-
-    if (error) throw new Error(error.message);
-
-    const rows = (data ?? []) as ProblemRow[];
+    const rows: ProblemRow[] = await problemDateLineStatus();
     const currentYear = String(new Date().getFullYear());
 
     // Line totals drive the legend order; buckets hold the month x line counts.

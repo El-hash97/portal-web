@@ -52,8 +52,7 @@ Di Netlify dashboard → **Site configuration → Environment variables**, pasti
 
 - `DATABASE_URL` — kemungkinan besar sudah ada (dipakai desain lama juga)
 - `E_HENKATEN` — **baru**, wajib ditambahkan manual. Ambil dari `.env.local` lokal (yang sudah pakai *Transaction pooler*, port `6543` — bukan direct connection, karena Netlify Functions itu serverless/IPv4)
-- `PP_INSFORGE_URL` — **baru**, wajib ditambahkan manual. URL backend InsForge milik aplikasi Problem Produksi (format `https://<appkey>.<region>.insforge.app`)
-- `PP_INSFORGE_API_KEY` — **baru**, wajib ditambahkan manual. Admin API key InsForge milik aplikasi Problem Produksi. Hanya dibaca di server (tanpa prefix `NEXT_PUBLIC_`), jadi tidak ikut ter-bundle ke browser
+- `PP_DATABASE_URL` — **baru**, wajib ditambahkan manual. Connection string Neon Postgres milik aplikasi Problem Produksi (tabel `problems`). Hanya dibaca di server (tanpa prefix `NEXT_PUBLIC_`)
 - `KAIZEN_SUPABASE_URL` — **baru**, wajib ditambahkan manual. URL project Supabase milik aplikasi Kaizen Order Sheet (format `https://<ref>.supabase.co`)
 - `KAIZEN_SUPABASE_ANON_KEY` — **baru**, wajib ditambahkan manual. Anon key Supabase milik aplikasi Kaizen Order Sheet — key publik yang dibatasi oleh RLS, tapi tetap hanya dibaca di server (tanpa prefix `NEXT_PUBLIC_`) mengikuti konvensi variabel lain di file ini
 - `VOICE_MEMBER_SUPABASE` — **baru**, wajib ditambahkan manual. Connection string Postgres (transaction pooler) milik aplikasi Voice Member
@@ -62,9 +61,9 @@ Di Netlify dashboard → **Site configuration → Environment variables**, pasti
 
 Tanpa `E_HENKATEN` di Netlify, bagian "e-Henkaten · Live" di home page akan otomatis hilang dari tampilan (sudah ada fallback `failed → return null` di kodenya), tidak bikin error, cuma datanya tidak muncul. Halaman `/dashboard` (KPI bar + chart per line) juga bergantung pada env var yang sama — tanpanya, kedua bagian jatuh ke fallback masing-masing (bukan blank), tapi datanya tidak akan pernah muncul.
 
-Tanpa kedua variabel di atas, bagian "Problem Produksi" di halaman `/dashboard` akan menampilkan status *Offline* dengan pesan data tidak tersedia (sudah ada fallback di kodenya), tidak bikin error, cuma datanya tidak muncul.
+Tanpa variabel di atas, bagian "Problem Produksi" di halaman `/dashboard` akan menampilkan status *Offline* dengan pesan data tidak tersedia (sudah ada fallback di kodenya), tidak bikin error, cuma datanya tidak muncul.
 
-Tanpa kedua variabel di atas, bagian "Kaizen Order Sheet" di halaman `/dashboard` akan menampilkan status *Offline* dengan pesan data tidak tersedia (sudah ada fallback di kodenya), tidak bikin error, cuma datanya tidak muncul.
+Tanpa variabel di atas, bagian "Kaizen Order Sheet" di halaman `/dashboard` akan menampilkan status *Offline* dengan pesan data tidak tersedia (sudah ada fallback di kodenya), tidak bikin error, cuma datanya tidak muncul.
 
 Tanpa variabel di atas, bagian "Voice Member" di halaman `/dashboard` akan menampilkan status tidak tersedia (sudah ada fallback di kodenya), tidak bikin error, cuma datanya tidak muncul.
 
@@ -120,6 +119,42 @@ git push origin main
 
 ---
 
+## Bagian 3 — Deploy Alternatif di Vercel (Backup / Dual Deployment)
+
+Agar aplikasi memiliki redundansi tinggi (tetap dapat diakses jika Netlify mengalami gangguan/down), Vercel dikonfigurasi sebagai link cadangan dari repository yang sama (`El-hash97/portal-web`).
+
+### Langkah 1: Hubungkan Repository di Vercel Dashboard
+
+1. Buka [Vercel Dashboard](https://vercel.com/dashboard) → **Add New...** → **Project**.
+2. Impor repository `El-hash97/portal-web`.
+3. Konfigurasi awal project:
+   - **Framework Preset**: `Next.js`
+   - **Root Directory**: `./`
+   - **Production Branch**: `design-v2` (atau `main` jika sudah di-merge)
+
+### Langkah 2: Tambahkan Environment Variables di Vercel
+
+Di Vercel Project Settings → **Environment Variables**, tambahkan variabel berikut (samakan dengan Netlify / `.env.local`):
+
+- `DATABASE_URL` — String koneksi Neon Postgres (gunakan Transaction Pooler / port 6543)
+- `E_HENKATEN` — String koneksi live e-Henkaten
+- `PP_DATABASE_URL` — String koneksi Neon Postgres Problem Produksi
+- `KAIZEN_SUPABASE_URL` — URL project Supabase Kaizen Order Sheet
+- `KAIZEN_SUPABASE_ANON_KEY` — Anon key Supabase Kaizen Order Sheet
+- `VOICE_MEMBER_SUPABASE` — String koneksi Voice Member Postgres pooler
+- `SECTION_PASSWORD` — Password approval Section untuk `/open-request`
+- `DEVELOPER_PASSWORD` — Password approval Developer untuk `/open-request`
+
+### Langkah 3: Deploy & Verifikasi URL Backup Vercel
+
+1. Klik **Deploy** dan tunggu build Next.js selesai.
+2. Dapatkan URL deployment Vercel (contoh: `https://casting-web-design-v2.vercel.app`).
+3. Pengujian:
+   - [ ] Akses URL Vercel di browser terpisah.
+   - [ ] Pastikan data live e-Henkaten, Problem Produksi, Kaizen, Voice Member, & Open Request berjalan normal.
+
+---
+
 ## Referensi cepat
 
 | Mau ngapain | Command / lokasi |
@@ -129,3 +164,5 @@ git push origin main
 | Cek branch mana yang aktif di mana | `git worktree list` |
 | Rollback instan tanpa git | Netlify → Deploys → pilih deploy lama → **Publish deploy** |
 | Rollback permanen via git | `git revert -m 1 <hash-merge>` di branch `main` |
+| Setup Backup Vercel | Vercel → Import Repo → Set Env Vars → Deploy |
+
